@@ -600,24 +600,23 @@ const ITEMS=[
 // מיון קטגוריה בודדת לפי מספר עולה (ניתן לשימוש חוזר)
 // פריטים ספציפיים שצריך שיישארו תמיד בתחתית הקטגוריה שלהם (לא כלל כללי — רק אלה)
 const FORCE_BOTTOM_IDS=new Set(['M-2888','M-2737','M-2915','M-2695']);
+// סדר קבוצות הצבע למיון (אדום, ירוק, כחול, ואז פריטים בלי צבע)
+const COLOR_SORT_ORDER={'#dc2626':0,'#16a34a':1,'#2563eb':2};
 function sortCategoryItems(cat){
   const idx=[], items=[];
   ITEMS.forEach((item,i)=>{ if(item.cat===cat){idx.push(i);items.push(item);} });
   items.sort((a,b)=>{
     const fa=FORCE_BOTTOM_IDS.has(a.id), fb=FORCE_BOTTOM_IDS.has(b.id);
     if(fa!==fb) return fa?1:-1;
+    const ca=COLOR_SORT_ORDER[COLOR_MAP[a.id]]??3;
+    const cb=COLOR_SORT_ORDER[COLOR_MAP[b.id]]??3;
+    if(ca!==cb) return ca-cb;
     const na=parseFloat(a.id.replace(/[^\d.]/g,''))||0;
     const nb=parseFloat(b.id.replace(/[^\d.]/g,''))||0;
     return na-nb;
   });
   idx.forEach((pos,i)=>ITEMS[pos]=items[i]);
 }
-
-// מיון כל קטגוריה לפי מספר
-(function sortItems(){
-  const cats=[...new Set(ITEMS.map(i=>i.cat))];
-  cats.forEach(cat=>sortCategoryItems(cat));
-})();
 
 // צביעת רחפנים לפי סימון פיזי בשטח (מספרי סידור אחרונים)
 const COLOR_MAP = {
@@ -640,6 +639,11 @@ const COLOR_MAP = {
   '2070':'#2563eb','1969':'#2563eb','2032':'#2563eb','1974':'#2563eb','2039':'#2563eb',
 };
 ITEMS.forEach(i=>{ if(COLOR_MAP[i.id]) i.color=COLOR_MAP[i.id]; });
+// מיון כל קטגוריה: קבוצת צבע ואז מספר עולה בתוך כל קבוצה
+(function sortItems(){
+  const cats=[...new Set(ITEMS.map(i=>i.cat))];
+  cats.forEach(cat=>sortCategoryItems(cat));
+})();
 // מנקה קידומת פנימית של פריטי ערכה (למשל 'ערכה-9-מטען-סוללות' → 'מטען סוללות'), לא נוגע ב-IDs רגילים
 function cleanLabel(id){
   return /^ערכה-\d+-/.test(id) ? id.replace(/^ערכה-\d+-/,'').replace(/-/g,' ') : id;
