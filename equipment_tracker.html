@@ -2233,7 +2233,7 @@ function renderOut(){
     if(s&&(s.status==='out'||s.status==='fault')){
       const p=s.where||'לא ידוע';
       if(!byP[p])byP[p]=[];
-      byP[p].push({id:item.id,label:item.id,s});
+      byP[p].push({id:item.id,label:item.id,s,cat:item.cat});
     }
   });
   // פריטים חופשיים
@@ -2243,7 +2243,7 @@ function renderOut(){
       if(s&&(s.status==='out'||s.status==='fault')){
         const p=s.where||'לא ידוע';
         if(!byP[p])byP[p]=[];
-        byP[p].push({id,label:s.displayId||id.replace('חופשי:',''),s});
+        byP[p].push({id,label:s.displayId||id.replace('חופשי:',''),s,cat:'פריטים חופשיים'});
       }
     }
   });
@@ -2253,21 +2253,31 @@ function renderOut(){
   people.forEach(p=>{
     const sec=document.createElement('div');
     sec.innerHTML=`<div class="cat-hdr"><span>📌 ${escapeHtml(p)}</span><span style="color:var(--yellow)">${byP[p].length} פריטים</span></div>`;
-    byP[p].forEach(({id,label,s})=>{
-      const bc=s.status==='fault'?'b-fault':'b-out';
-      const sl=s.status==='fault'?'תקלה':'בשטח';
-      const row=document.createElement('div');
-      row.className=`item-row ${s.status}`;
-      row.style.flexWrap='wrap';
-      row.style.gap='6px';
-      row.innerHTML=`
-        <div class="item-id" style="flex:1">${colorDotById(id)}${escapeHtml(label)}</div>
-        <div class="item-badge ${bc}">${sl}</div>
-        <div style="width:100%;display:flex;gap:6px;margin-top:4px">
-          <button onclick="quickTransfer('${escId(id)}')" style="flex:1;padding:7px;background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent);border-radius:8px;font:600 12px/1 Heebo,sans-serif;cursor:pointer">↔ העבר</button>
-          <button onclick="quickReturn('${escId(id)}')" style="flex:1;padding:7px;background:var(--green-dim);color:var(--green);border:1px solid var(--green);border-radius:8px;font:600 12px/1 Heebo,sans-serif;cursor:pointer">✓ חזר למכולה</button>
-        </div>`;
-      sec.appendChild(row);
+    // קיבוץ לפי קטגוריה/ערכה — כדי שיהיה קל לראות אילו ערכות/עמדות שלמות נמצאות בשטח יחד
+    const byCat={};
+    byP[p].forEach(row=>{ if(!byCat[row.cat])byCat[row.cat]=[]; byCat[row.cat].push(row); });
+    const catsHere=[...CAT_ORDER.filter(c=>byCat[c]), ...Object.keys(byCat).filter(c=>!CAT_ORDER.includes(c))];
+    catsHere.forEach(cat=>{
+      const subHdr=document.createElement('div');
+      subHdr.style.cssText='font-size:11px;font-weight:700;color:var(--accent);margin:10px 0 4px;padding-bottom:3px;border-bottom:1px dashed var(--border2)';
+      subHdr.textContent=`${cat} (${byCat[cat].length})`;
+      sec.appendChild(subHdr);
+      byCat[cat].forEach(({id,label,s})=>{
+        const bc=s.status==='fault'?'b-fault':'b-out';
+        const sl=s.status==='fault'?'תקלה':'בשטח';
+        const row=document.createElement('div');
+        row.className=`item-row ${s.status}`;
+        row.style.flexWrap='wrap';
+        row.style.gap='6px';
+        row.innerHTML=`
+          <div class="item-id" style="flex:1">${colorDotById(id)}${escapeHtml(label)}</div>
+          <div class="item-badge ${bc}">${sl}</div>
+          <div style="width:100%;display:flex;gap:6px;margin-top:4px">
+            <button onclick="quickTransfer('${escId(id)}')" style="flex:1;padding:7px;background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent);border-radius:8px;font:600 12px/1 Heebo,sans-serif;cursor:pointer">↔ העבר</button>
+            <button onclick="quickReturn('${escId(id)}')" style="flex:1;padding:7px;background:var(--green-dim);color:var(--green);border:1px solid var(--green);border-radius:8px;font:600 12px/1 Heebo,sans-serif;cursor:pointer">✓ חזר למכולה</button>
+          </div>`;
+        sec.appendChild(row);
+      });
     });
     el.appendChild(sec);
   });
