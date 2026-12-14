@@ -2225,6 +2225,11 @@ function renderInventory(){
   });
   if(!el.children.length)el.innerHTML='<div class="empty">לא נמצא</div>';
 }
+let outExpanded=new Set();
+function toggleOutLocation(p){
+  if(outExpanded.has(p)) outExpanded.delete(p); else outExpanded.add(p);
+  renderOut();
+}
 function renderOut(){
   const el=document.getElementById('out-list');
   const byP={};
@@ -2251,8 +2256,15 @@ function renderOut(){
   const people=Object.keys(byP);
   if(!people.length){el.innerHTML='<div class="empty">כל הציוד בבסיס ✓</div>';return;}
   people.forEach(p=>{
+    const isOpen=outExpanded.has(p);
     const sec=document.createElement('div');
-    sec.innerHTML=`<div class="cat-hdr"><span>📌 ${escapeHtml(p)}</span><span style="color:var(--yellow)">${byP[p].length} פריטים</span></div>`;
+    const hdr=document.createElement('div');
+    hdr.className='cat-hdr';
+    hdr.style.cursor='pointer';
+    hdr.innerHTML=`<span>${isOpen?'▾':'▸'} 📌 ${escapeHtml(p)}</span><span style="color:var(--yellow)">${byP[p].length} פריטים</span>`;
+    hdr.onclick=()=>toggleOutLocation(p);
+    sec.appendChild(hdr);
+    if(!isOpen){ el.appendChild(sec); return; }
     // קיבוץ לפי קטגוריה/ערכה — כדי שיהיה קל לראות אילו ערכות/עמדות שלמות נמצאות בשטח יחד
     const byCat={};
     byP[p].forEach(row=>{ if(!byCat[row.cat])byCat[row.cat]=[]; byCat[row.cat].push(row); });
