@@ -2196,6 +2196,16 @@ function renderHeader(){
   document.getElementById('sn-out').textContent=o;
   document.getElementById('sn-fault').textContent=f;
 }
+const COLLAPSIBLE_CATS=new Set([
+  'שלטי DJI לאווטה','שלטי גויסטיק אווטה 2 ספייר','שלטי פינק ליידי','מיגון','מב"ן חישה','רחפני אווטה',
+  'ערכת חמשוש - ערכה 1','ערכת חמשוש - ערכה 2','ערכת חמשוש - ערכה 3','ערכת חמשוש - ערכה 4','ערכת חמשוש - ערכה 5',
+  'ערכת חמשוש - ערכה 6','ערכת חמשוש - ערכה 7','ערכת חמשוש - ערכה 8','ערכת חמשוש - ערכה 9','ערכת חמשוש - ערכה 10',
+]);
+let invExpanded=new Set();
+function toggleInvCat(cat){
+  if(invExpanded.has(cat)) invExpanded.delete(cat); else invExpanded.add(cat);
+  renderInventory();
+}
 function renderInventory(){
   const q=(document.getElementById('search-box')?.value||'').toLowerCase();
   const el=document.getElementById('inventory-list');el.innerHTML='';
@@ -2205,7 +2215,19 @@ function renderInventory(){
     const items=ITEMS.filter(i=>i.cat===cat&&(!q||i.id.toLowerCase().includes(q)));
     if(!items.length)return;
     const sec=document.createElement('div');
-    sec.innerHTML=`<div class="cat-hdr"><span>${escapeHtml(cat)}</span><span style="color:var(--text3)">${items.length}</span></div>`;
+    const collapsible=COLLAPSIBLE_CATS.has(cat);
+    const isOpen=!collapsible||!!q||invExpanded.has(cat);
+    const hdr=document.createElement('div');
+    hdr.className='cat-hdr';
+    if(collapsible){
+      hdr.style.cursor='pointer';
+      hdr.innerHTML=`<span>${isOpen?'▾':'▸'} ${escapeHtml(cat)}</span><span style="color:var(--text3)">${items.length}</span>`;
+      hdr.onclick=()=>toggleInvCat(cat);
+    } else {
+      hdr.innerHTML=`<span>${escapeHtml(cat)}</span><span style="color:var(--text3)">${items.length}</span>`;
+    }
+    sec.appendChild(hdr);
+    if(!isOpen){ el.appendChild(sec); return; }
     items.forEach(item=>{
       const s=db.items[item.id];
       const isWorn = s.worn===true;
