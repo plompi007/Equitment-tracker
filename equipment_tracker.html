@@ -59,6 +59,13 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);displ
 .search-box:focus{border-color:var(--accent)}
 
 .cat-hdr{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:4px 0 7px;margin-top:6px;border-bottom:1px solid var(--border2);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+.cat-hdr-toggle{font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--accent);background:var(--accent-dim);padding:11px 14px;margin-top:8px;margin-bottom:6px;border:1px solid transparent;border-radius:10px;display:flex;align-items:center;justify-content:space-between;transition:background .12s,transform .06s;user-select:none}
+.cat-hdr-toggle:active{transform:scale(.98)}
+.cat-hdr-toggle:hover{background:rgba(37,99,235,.16)}
+.cat-hdr-toggle .chl{display:flex;align-items:center;gap:8px}
+.cat-hdr-toggle .arrow{display:inline-flex;transition:transform .15s;font-size:11px}
+.cat-hdr-toggle.open .arrow{transform:rotate(90deg)}
+.cat-hdr-toggle .cnt{background:var(--accent);color:#fff;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:700;min-width:20px;text-align:center}
 
 .item-row{display:flex;align-items:center;background:var(--s1);border:1px solid var(--border2);border-radius:9px;padding:10px 12px;margin-bottom:6px;gap:10px;cursor:pointer;transition:all .12s;position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .item-row::before{content:'';position:absolute;right:0;top:0;bottom:0;width:3px;border-radius:0 9px 9px 0}
@@ -2220,8 +2227,8 @@ function renderInventory(){
     const hdr=document.createElement('div');
     hdr.className='cat-hdr';
     if(collapsible){
-      hdr.style.cursor='pointer';
-      hdr.innerHTML=`<span>${isOpen?'▾':'▸'} ${escapeHtml(cat)}</span><span style="color:var(--text3)">${items.length}</span>`;
+      hdr.className=`cat-hdr-toggle${isOpen?' open':''}`;
+      hdr.innerHTML=`<span class="chl"><span class="arrow">▶</span>${escapeHtml(cat)}</span><span class="cnt">${items.length}</span>`;
       hdr.onclick=()=>toggleInvCat(cat);
     } else {
       hdr.innerHTML=`<span>${escapeHtml(cat)}</span><span style="color:var(--text3)">${items.length}</span>`;
