@@ -1315,7 +1315,27 @@ const KIT_GROUPS = {
   'אווטה 1 - ערכה 10': 'אווטה 1 - ערכה 10',
   'אווטה 1 - ערכה 11': 'אווטה 1 - ערכה 11',
   'אווטה 1 - ערכה 12': 'אווטה 1 - ערכה 12',
+  'ערכת חמשוש - ערכה 1': 'ערכת חמשוש - ערכה 1',
+  'ערכת חמשוש - ערכה 2': 'ערכת חמשוש - ערכה 2',
+  'ערכת חמשוש - ערכה 3': 'ערכת חמשוש - ערכה 3',
+  'ערכת חמשוש - ערכה 4': 'ערכת חמשוש - ערכה 4',
+  'ערכת חמשוש - ערכה 5': 'ערכת חמשוש - ערכה 5',
+  'ערכת חמשוש - ערכה 6': 'ערכת חמשוש - ערכה 6',
+  'ערכת חמשוש - ערכה 7': 'ערכת חמשוש - ערכה 7',
+  'ערכת חמשוש - ערכה 8': 'ערכת חמשוש - ערכה 8',
+  'ערכת חמשוש - ערכה 9': 'ערכת חמשוש - ערכה 9',
+  'ערכת חמשוש - ערכה 10': 'ערכת חמשוש - ערכה 10',
+  'מב"ן חישה': 'מב"ן חישה',
+  'שלטי DJI לאווטה': 'שלטי DJI לאווטה',
+  'שלטי גויסטיק אווטה 2 ספייר': 'שלטי גויסטיק אווטה 2 ספייר',
+  'שלטי פינק ליידי': 'שלטי פינק ליידי',
 };
+// קטגוריות רזרבה/ספייר — מכווצות כברירת מחדל גם במסך ההעמסה/החזרה (בניגוד לשאר ה-KIT_GROUPS שפתוחים כברירת מחדל)
+const DISPATCH_COLLAPSED_BY_DEFAULT=new Set([
+  'שלטי DJI לאווטה','שלטי גויסטיק אווטה 2 ספייר','שלטי פינק ליידי','מיגון','מב"ן חישה','רחפני אווטה',
+  'ערכת חמשוש - ערכה 1','ערכת חמשוש - ערכה 2','ערכת חמשוש - ערכה 3','ערכת חמשוש - ערכה 4','ערכת חמשוש - ערכה 5',
+  'ערכת חמשוש - ערכה 6','ערכת חמשוש - ערכה 7','ערכת חמשוש - ערכה 8','ערכת חמשוש - ערכה 9','ערכת חמשוש - ערכה 10',
+]);
 let expandedKits = {};
 
 // מפה מ-kitId לשם קטגוריה
@@ -1324,7 +1344,7 @@ let kitIdMap = {};
 function toggleKitExpand(kitId){
   const cat=kitIdMap[kitId];
   if(!cat) return;
-  const current=expandedKits[cat]!==false;
+  const current=DISPATCH_COLLAPSED_BY_DEFAULT.has(cat)?expandedKits[cat]===true:expandedKits[cat]!==false;
   expandedKits[cat]=!current;
   renderStep();
 }
@@ -1406,7 +1426,7 @@ function stepItems(){
       const kitLabel=KIT_GROUPS[cat];
       const allSelected=inCat.every(i=>F.items.includes(i.id));
       const someSelected=inCat.some(i=>F.items.includes(i.id));
-      const isExpanded=expandedKits[cat]!==false;
+      const isExpanded=DISPATCH_COLLAPSED_BY_DEFAULT.has(cat)?expandedKits[cat]===true:expandedKits[cat]!==false;
       const kitId='kit-'+Object.keys(KIT_GROUPS).indexOf(cat);
       kitIdMap[kitId]=cat;
       html+=`<div class="cat-check-hdr" id="${kitId}" style="cursor:pointer" onclick="toggleKitExpand('${kitId}')">
@@ -1498,6 +1518,11 @@ function displayCatFor(item){
   }
   return item.cat;
 }
+let returnCatExpanded=new Set();
+function toggleReturnCat(cat){
+  if(returnCatExpanded.has(cat)) returnCatExpanded.delete(cat); else returnCatExpanded.add(cat);
+  renderStep();
+}
 function stepReturnItems(){
   const outItems=ITEMS.filter(i=>db.items[i.id]&&(db.items[i.id].status==='out'||db.items[i.id].status==='fault'));
   // הסתר שלטים שהם שותפי סט — יחזרו אוטומטית יחד עם הרחפן/המשקף שלהם
@@ -1523,7 +1548,15 @@ function stepReturnItems(){
     Object.keys(byCat).sort(catCompare).forEach(cat=>{
       // שלט מוסתר מוזכר פעם אחת לכל ערכה (ליד כותרת הקטגוריה), לא על כל פריט בנפרד — יש רק שלט אחד לערכה
       const ctrlNote=byCat[cat].some(item=>returnPartnerSuffix(item.id)) ? ' <span style="color:var(--text3);font-weight:500">(+ שלט)</span>' : '';
-      html+=`<div style="font-size:11px;font-weight:700;color:var(--accent);padding:8px 2px 4px">${escapeHtml(cat)}${ctrlNote}</div><div class="check-grid">`;
+      const collapsible=DISPATCH_COLLAPSED_BY_DEFAULT.has(cat);
+      const isOpen=!collapsible||returnCatExpanded.has(cat);
+      if(collapsible){
+        html+=`<div class="cat-hdr-toggle${isOpen?' open':''}" onclick="toggleReturnCat('${escId(cat)}')"><span class="chl"><span class="arrow">▶</span>${escapeHtml(cat)}${ctrlNote}</span><span class="cnt">${byCat[cat].length}</span></div>`;
+      } else {
+        html+=`<div style="font-size:11px;font-weight:700;color:var(--accent);padding:8px 2px 4px">${escapeHtml(cat)}${ctrlNote}</div>`;
+      }
+      if(!isOpen) return;
+      html+=`<div class="check-grid">`;
       byCat[cat].forEach(item=>{
         const on=F.items.includes(item.id);
         const safeId=escId(item.id);
